@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>摄影摄像理论刷题</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f5f9;color:#1a202c}
+.screen{display:none;min-height:100vh;padding-bottom:90px}
+.screen.active{display:block}
+.container{max-width:640px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#2b6cb0,#3182ce);color:#fff;padding:32px 20px 28px;border-radius:0 0 24px 24px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;opacity:.85;font-size:13px}
+.stats{display:flex;gap:12px;margin:16px 0}
+.stat{flex:1;background:#fff;border-radius:14px;padding:14px 8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat .num{font-size:23px;font-weight:700;color:#2b6cb0}
+.stat .label{font-size:12px;color:#718096;margin-top:2px}
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.btn{border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.btn-primary{background:#3182ce;color:#fff}
+.btn-secondary{background:#fff;color:#2d3748;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn-danger{background:#fff;color:#e53e3e;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn-sm{padding:10px 14px;font-size:13px;width:auto;border-radius:10px}
+.btn-outline{background:#fff;border:2px solid #e2e8f0;color:#4a5568}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.progress-text{font-size:14px;color:#4a5568;font-weight:600}
+.back-btn{background:none;border:none;font-size:15px;color:#3182ce;padding:6px}
+.fav-btn{background:none;border:none;font-size:24px;padding:6px;color:#a0aec0}
+.q-card{background:#fff;border-radius:16px;padding:20px 16px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.q-num{font-size:12px;color:#3182ce;font-weight:600;margin-bottom:8px}
+.q-text{font-size:17px;line-height:1.6;font-weight:600;margin-bottom:16px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:14px;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff;transition:all .15s}
+.option:active{background:#f7fafc}
+.option .letter{width:26px;height:26px;border-radius:50%;background:#edf2f7;color:#4a5568;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.option .text{flex:1;font-size:15px;line-height:1.5;color:#2d3748}
+.option.selected{border-color:#3182ce;background:#ebf4ff}
+.option.selected .letter{background:#3182ce;color:#fff}
+.option.correct{border-color:#38a169;background:#f0fff4}
+.option.correct .letter{background:#38a169;color:#fff}
+.option.wrong{border-color:#e53e3e;background:#fff5f5}
+.option.wrong .letter{background:#e53e3e;color:#fff}
+.option.disabled{cursor:default}
+.feedback{border-radius:12px;padding:14px;margin-top:12px;font-size:14px;line-height:1.6}
+.feedback.ok{background:#f0fff4;border:1px solid #c6f6d5;color:#276749}
+.feedback.err{background:#fff5f5;border:1px solid #fed7d7;color:#c53030}
+.feedback .ans{font-weight:700}
+.note{background:#fffaf0;border:1px solid #feebc8;color:#975a16;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:10px}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;box-shadow:0 -1px 6px rgba(0,0,0,.06);max-width:640px;margin:0 auto}
+.bottom-bar .btn{flex:1;padding:14px}
+.result-card{background:#fff;border-radius:20px;padding:32px 20px;text-align:center;margin-top:40px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.result-card .big{font-size:48px;font-weight:800;color:#3182ce}
+.result-card .sub{color:#718096;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="hero">
+    <h1>📷 摄影摄像理论刷题</h1>
+    <p>2026年婚嫁技能竞赛 · 摄影摄像赛项</p>
+  </div>
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-total">0</div><div class="label">总题数</div></div>
+      <div class="stat"><div class="num" id="stat-done">0</div><div class="label">已做</div></div>
+      <div class="stat"><div class="num" id="stat-rate">0%</div><div class="label">正确率</div></div>
+    </div>
+    <div class="menu">
+      <button class="btn btn-primary" onclick="startQuiz('sequence')">📖 顺序刷题</button>
+      <button class="btn btn-secondary" onclick="startQuiz('random')">🔀 随机刷题</button>
+      <button class="btn btn-secondary" onclick="startQuiz('wrong')">❌ 错题本 <span id="wrong-count"></span></button>
+      <button class="btn btn-secondary" onclick="startQuiz('favorite')">⭐ 收藏夹 <span id="fav-count"></span></button>
+      <button class="btn btn-danger" onclick="resetAll()">🗑️ 重置全部进度</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="showHome()">‹ 返回</button>
+    <span class="progress-text" id="progress-text">1 / 68</span>
+    <button class="fav-btn" id="fav-btn" onclick="toggleFavorite()">☆</button>
+  </div>
+  <div class="container">
+    <div class="q-card">
+      <div class="q-num" id="q-num">第 1 题</div>
+      <div class="q-text" id="q-text"></div>
+      <div id="options"></div>
+      <div id="feedback"></div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-outline" id="prev-btn" onclick="prevQuestion()">上一题</button>
+    <button class="btn btn-primary" id="action-btn" onclick="actionClick()">提交答案</button>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <div class="container">
+    <div class="result-card">
+      <div class="big" id="result-rate">0%</div>
+      <div class="sub" id="result-text"></div>
+    </div>
+    <div class="menu" style="margin-top:24px">
+      <button class="btn btn-primary" onclick="showHome()">返回首页</button>
+      <button class="btn btn-secondary" onclick="startQuiz('wrong')">查看错题</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+{id:1,q:"单反相机的全称是？",options:["单镜头反光照相机","单镜头反射照相机","单镜头反射取景照相机","单镜头反转照相机"],answer:"A"},
+{id:2,q:"按快门的正确动作是？",options:["轻轻按下去","均匀缓慢按下去","迅速稳定按下去","分两步进行"],answer:"D",note:"原题库未给参考答案，按摄影常识（先半按对焦、再全按释放）补为D，请核对原文件。"},
+{id:3,q:"使用三脚架，正确的方法是？",options:["先放粗腿，再放细腿，最后升起升降杆","将架腿放得尽量低","将升降杆尽量升高","升起升降杆，然后先放粗腿，再放细腿"],answer:"A"},
+{id:4,q:"焦点是指？",options:["照片中最清晰的一个小点","到相机成像清晰的整个平面","照片中清晰景物的纵深范围","照片中相对清晰的部分"],answer:"B"},
+{id:5,q:"相机的单次自动对焦功能？",options:["适用于拍摄快速运动的物体","如果对焦不实，快门无法动作","效果没有连续自动对焦好","相机自动伺服被摄体进行对焦"],answer:"B"},
+{id:6,q:"相机的连续自动对焦功能？",options:["不保证将被摄体拍摄清晰","保证将被摄体拍摄清晰","成像质量优于单次对焦","成像质量劣于单次对焦"],answer:"A"},
+{id:7,q:"画面中的焦点？",options:["由相机的焦点选择模式确定","在拍摄前就已确定","由主体的分布状况确定","由相机的自动对焦模式确定"],answer:"B"},
+{id:8,q:"同一厂商同一品牌的CCD像素越大的？",options:["成像质量越好","色彩饱和度越好","文件量越大","清晰度越好"],answer:"C"},
+{id:9,q:"拍摄4排人物的大合影时，对焦点选择？",options:["第一排","第二排","第三排","第四排"],answer:"B"},
+{id:10,q:"相机的景深预测按钮？",options:["在相机设置为最大光圈时不起作用","相机设置为最大和最小光圈时不起作用","设置为最小光圈时不起作用","设置为中间值光圈时不起作用"],answer:"A"},
+{id:11,q:"大景深是指？",options:["画面中景物的纵深清晰范围小","画面中景物的纵深清晰范围大","画面中的主体被拍摄得清晰","照片中有多个焦点"],answer:"B"},
+{id:12,q:"拍摄旅游纪念照，一般是？",options:["大景深模式","小景深模式","人像模式","运动模式"],answer:"A"},
+{id:13,q:"超焦距是指？",options:["超过焦距范围以外的焦距","焦距的一种","能够将远处的物体拍摄清晰","最大景深范围的应用"],answer:"D"},
+{id:14,q:"标准镜头是指？",options:["景深范围接近于人眼的镜头","视角为43度左右的镜头","焦距为50毫米的镜头","制造水平比较标准的镜头"],answer:"B"},
+{id:15,q:"分别使用广角镜头与长焦镜头，在同一地点拍摄相同被摄体，然后在两张画面中将被摄体放至等大，被摄体与远处景物的空间透视关系？",options:["广角镜头的空间透视更大","两张照片的空间透视一样","长焦头拍出的空间透视更大","二者关系不确定，还需要结合曝光"],answer:"B"},
+{id:16,q:"想要让拥挤的人群（春运）显得更加拥挤，需要选用？",options:["广角镜头","满画幅CCD机身","标准镜头","长焦镜头"],answer:"D"},
+{id:17,q:"变焦镜头的正确使用方式是？",options:["确定画面透视关系后，选用相应焦段的镜头，前后走动取景拍摄。受环境限制时，变焦取景","精确转动变焦环，使画面大小合适并进行拍摄","用焦段比较长的部分拍摄，以获得更好的图像质量","尽量使用接近标准镜头的焦段"],answer:"A"},
+{id:18,q:"广角镜头的作用是？",options:["可以将更大范围的环境拍入画面，或强烈突出主体","可以将被摄体从纷繁复杂的环境中干净地剥离出来","用于拍摄新闻图片，以使照片视觉感觉更加真实","能够把原本比较小的东西拍得比较大"],answer:"A"},
+{id:19,q:"F16和F5.6，大光圈是？",options:["F5.6","F8","还要考虑快门速度","一样大"],answer:"A"},
+{id:20,q:"相同焦距下，F16和F5.6，哪个景深大？",options:["F16","F5.6","一样大","还要结合快门速度"],answer:"A"},
+{id:21,q:"满画幅CCD机身，105毫米的焦距、F2.8的光圈，拍人像，对焦点选择人物眼睛，照片出来的结果是？",options:["人物与背景都很清晰","背景清晰，人物模糊","人物清晰，背景模糊","人物与背景都模糊"],answer:"C"},
+{id:22,q:"微距摄影时景深？",options:["变得很大","变得很小","还得看镜头的焦距","随不同曝光补偿改变"],answer:"B"},
+{id:23,q:"相机的运动模式是？",options:["大光圈模式","小光圈模式","光圈优先模式","大景深模式"],answer:"A"},
+{id:24,q:"无明确的景深要求时，光圈一般选用？",options:["最大光圈值","最小光圈值","中间光圈值","光圈优先值"],answer:"C"},
+{id:25,q:"拍摄闪电，一般选用？",options:["高速快门","中速快门","2秒快门","B门"],answer:"D"},
+{id:26,q:"将大海拍成云雾仙境一般，应选择？",options:["高速快门","中速快门","慢速快门","闪光同步快门速度"],answer:"C"},
+{id:27,q:"拍摄飞溅的水花，应选用？",options:["高速快门","慢速快门","中速快门","运动模式"],answer:"A"},
+{id:28,q:"拍摄细腻的质感，应选用？",options:["高感光度","低感光度","ISO400","风景模式"],answer:"B"},
+{id:29,q:"相同快门速度下，一档光圈所差的曝光量，是否等于一档感光度所差的曝光量？",options:["不等于","等于","需要考虑快门数值","有时等于"],answer:"B"},
+{id:30,q:"ISO100情况下，F5.6光圈1/60的曝光量？",options:["等于ISO400, F11, 1/60的曝光量","等于ISO200, F11, 1/15的曝光量","等于ISO800, F11, 1/4的曝光量","等于ISO400, F5.6, 1/60的曝光量"],answer:"A"},
+{id:31,q:"宽容度是指？",options:["相机容忍曝光错误的程度","照片最暗的部分的层次范围","照片最亮部分的层次范围","相机所能拍到的最暗与最亮部分的范围"],answer:"D"},
+{id:32,q:"光圈优先模式是指？",options:["人工设定光圈与快门数值，并优先保证光圈数值准确","当光圈与快门出现矛盾时，优先保证获得更大光圈","人工设定光圈数值，相机自动给出快门数值，但不保证曝光准确","人工设定光圈数值，相机自动给出快门数值，并保证曝光准确"],answer:"D"},
+{id:33,q:"点测光的适用范围是？",options:["被摄体在画面中面积很小","被摄体强反光，或强吸光","被摄体是运动体","逆光、大光比"],answer:"D"},
+{id:34,q:"中央重点测光，适用于？",options:["主体在中央，非逆光、大光比环境","逆光、或大光比的被摄体","全部主体在中央的被摄场景","被摄体从极暗到极亮的范围非常广泛"],answer:"A"},
+{id:35,q:"曝光补偿的具体应用是？",options:["使用反射式测光时，白色的被摄体需要增加曝光，黑色的被摄体需要减少曝光","使用反射式测光时，高反光率被摄体需要增加曝光，低反光率被摄体需要减少曝光","使用反射式测光时，在亮环境需要增加曝光，在暗环境需要减少曝光","使用入射式测光时，白色被摄体需要增加曝光，黑色被摄体需要减少曝光"],answer:"B"},
+{id:36,q:"检查图片是否曝光正确，正确的方法是？",options:["用电脑显示器凭视觉判断","用相机的夜景显示器凭视觉判断","用直方图数据判定","用照片和直方图共同判断"],answer:"D"},
+{id:37,q:"闪光摄影时曝光量？",options:["与光圈数值、快门数值及闪光指数有关","遵循互易律原则","与光圈数值、拍摄距离和闪光指数有关","与光圈数值、快门数值、闪光指数及感光度数值有关"],answer:"C"},
+{id:38,q:"拍摄闪光与环境光混合在一起的照片时，用闪光照亮主体，用环境光拍摄环境。测得闪光的读数为F8 1/60，环境光的读数为F16 1/30，拍摄出主体与环境为一比一光比的照片，正确相机设定参数是？",options:["F16 1/15","F8 1/125","F11 1/60","F16 1/30"],answer:"B"},
+{id:39,q:"相机白平衡数值设定为3000K，以烛光做为主光源拍摄时，照片整体色调？",options:["偏红","偏黄","偏青","正常"],answer:"B"},
+{id:40,q:"用标准灰板能否做自定义白平衡？",options:["能","不能","大部分时候能","大部分时候不能"],answer:"A"},
+{id:41,q:"同一房间，用同一相机，光圈优先模式，无曝光补偿，分别在打开所有灯光，和关闭大部分灯光的情况下，用同一光圈设置拍摄室内环境照片？",options:["开灯拍出的比关灯拍出的要亮","开灯拍出的比关灯拍出的要暗","两者一样亮","取决于ISO设定"],answer:"C"},
+{id:42,q:"一张照片只能有一个兴趣中心？",options:["是","不是","5-6个","可以有很多"],answer:"B"},
+{id:43,q:"一张照片？",options:["只能有一个主题","可以有两个主题","可以有多个主题","可以没有主题"],answer:"A",note:"原题库此页OCR错乱，选项与答案按上下文还原为：A.只能有一个主题 B.可以有两个主题 C.可以有多个主题 D.可以没有主题，答案A。请核对原文件。"},
+{id:44,q:"下列光位中，最适宜表现被摄体色彩的光位是？",options:["顺光","侧光","逆光","前侧光"],answer:"A"},
+{id:45,q:"下列光位中，需要使用点测光测光模式的是？",options:["顺光","侧光","逆光","前侧光"],answer:"C"},
+{id:46,q:"“跳闪”的意思是指？",options:["闪光灯连续多次闪光的方式","闪光灯离机闪光的方式","闪光灯经过柔光布柔化的方式","闪光经过反射照亮被摄体的方式"],answer:"D"},
+{id:47,q:"满画幅CCD相机，使用50毫米标准镜头，无防抖功能，安全快门的数值是？",options:["1/4","1/60","1/125","1/15"],answer:"B"},
+{id:48,q:"等效焦距在实际拍摄中所带来的影响是？",options:["非满画幅CCD相机，装上满幅CCD相机所用的镜头后，镜头的相对使用焦距变长","非满幅CCD相机，装上满幅相机所用镜头后，镜头的相对使用焦距变短","非满幅CCD相机，装上满幅CCD相机所用镜头后，相机自动将焦距调整为相等","和相机及镜头无关"],answer:"A"},
+{id:49,q:"商业摄影与艺术摄影的区别是？",options:["艺术摄影更专业","商业摄影更专业","以客户还是拍摄者的意志作为照片评判的标准","艺术摄影更接近绘画"],answer:"C"},
+{id:50,q:"“决定性的瞬间”这句话出自？",options:["安塞尔·亚当斯","罗多西亚·兰格","亨利·卡蒂埃·布列松","罗伯特·卡帕"],answer:"C"},
+{id:51,q:"摄影术的诞生日是？",options:["1842.8.19","1832.8.19","1839.8.19","1850.8.19"],answer:"C"},
+{id:52,q:"“如果你拍的不够好，是因为你里的不够近”是以下哪位摄影师的名言？",options:["贝亚尔","达尔伯特","卡帕","韦斯顿"],answer:"C"},
+{id:53,q:"“f/64小组”主张采用（ ），精确对焦，表现对象丰富细节与质感。",options:["大光圈","小光圈","高速快门","慢速快门"],answer:"B"},
+{id:54,q:"“决定性瞬间”是（）提出的。",options:["布列松","亚当斯","卡帕","吴印咸"],answer:"A"},
+{id:55,q:"区域曝光法是由（）以黑白影调级谱为基础，结合自己的创作实践总结出来的一种科学曝光方法。",options:["达盖尔","布列松","亚当斯","卡帕"],answer:"C"},
+{id:56,q:"提倡对自然的直接感受，主张在自然环境中拍摄自然景物的属于（ ）",options:["纪实摄影","画意摄影","自然摄影","主题摄影"],answer:"C"},
+{id:57,q:"中国纪实摄影起步于（）",options:["20世纪50年代","20世纪70年代","20世纪80年代","20世纪90年代"],answer:"C"},
+{id:58,q:"防震、防晒、防热、防潮和什么是照相机维护和保养的基本要求？",options:["防盗","防借他人使用","防频繁使用","防尘"],answer:"D"},
+{id:59,q:"鱼眼镜头的焦距很短，特点是？",options:["抽象畸变","口径很长","像场弯曲","视场角大于等于180度"],answer:"D"},
+{id:60,q:"同一物体，镜头焦距长，被摄物体在胶片上成像会？",options:["亮","暗","大","小"],answer:"C"},
+{id:61,q:"什么样的镜头的焦距近似或等于胶片画幅对角线的长度？",options:["鱼眼镜头","微距镜头","变焦镜头","标准镜头"],answer:"D",note:"原题库缺少D选项，按答案D补为“标准镜头”，请核对原文件。"},
+{id:62,q:"视场角为多少度的镜头属于标准镜头？",options:["80度以上","70度—95度","90度","40度—60度"],answer:"D"},
+{id:63,q:"视场角与镜头的焦距成什么关系？",options:["反比","正比","等比","无任何关系"],answer:"A"},
+{id:64,q:"控制镜头透光多少是什么在起主要作用？",options:["照相机机身","测距器","摄影镜头","光圈"],answer:"C",note:"原题库答案为C（摄影镜头），但通常控制镜头透光量的是光圈（D），此题答案存疑，请核对原文件。"},
+{id:65,q:"在同等条件下，F/5.6的景深比F/11的景深？",options:["大于","大于等于","小于等于","小于"],answer:"D"},
+{id:66,q:"相邻两级光圈系数，后一级的通光量是前一级的关系？",options:["1/5","4倍","1/2","1倍"],answer:"C"},
+{id:67,q:"选择带有B门长时间曝光装置进行长时间曝光时，需按动几次快门？",options:["一次","两次","三次","四次"],answer:"A"},
+{id:68,q:"摄影中指光线的颜色，我们称为？",options:["照度","曝光","曝光","曝光"],answer:"A",note:"原题库选项OCR明显错误（B、C、D均为“曝光”），答案A“照度”也不准确；该题正确考点应为“色温/色别”，请核对原文件。"}
+];
+
+const STORAGE_KEY='photo_quiz_v1';
+let store={answers:{},correct:{},favorites:[],wrong:[]};
+let state={mode:'sequence',list:[],index:0,selected:null,submitted:false};
+
+function $(id){return document.getElementById(id)}
+function loadStore(){try{const s=localStorage.getItem(STORAGE_KEY);if(s)store=Object.assign(store,JSON.parse(s));}catch(e){}
+store.answers=store.answers||{};store.correct=store.correct||{};store.favorites=store.favorites||[];store.wrong=store.wrong||[];}
+function saveStore(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store));}catch(e){}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');window.scrollTo(0,0);}
+function showHome(){renderHome();showScreen('home');}
+
+function renderHome(){
+  $('stat-total').textContent=QUESTIONS.length;
+  const done=Object.keys(store.answers).length;
+  const correct=Object.values(store.correct).filter(v=>v===true).length;
+  $('stat-done').textContent=done;
+  $('stat-rate').textContent=done?Math.round(correct/done*100)+'%':'0%';
+  $('wrong-count').textContent=store.wrong.length?'('+store.wrong.length+')':'';
+  $('fav-count').textContent=store.favorites.length?'('+store.favorites.length+')':'';
+}
+
+function startQuiz(mode){
+  let list;
+  if(mode==='sequence')list=QUESTIONS.map(q=>q.id);
+  else if(mode==='random'){list=QUESTIONS.map(q=>q.id);for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}}
+  else if(mode==='wrong')list=store.wrong.slice();
+  else if(mode==='favorite')list=store.favorites.slice();
+  if(!list||list.length===0){alert(mode==='wrong'?'错题本还是空的，先去刷题吧！':mode==='favorite'?'还没有收藏题目':'暂无题目');return;}
+  state={mode,list,index:0,selected:null,submitted:false};
+  showScreen('quiz');renderQuiz();
+}
+
+function renderQuiz(){
+  const id=state.list[state.index];
+  const q=QUESTIONS.find(x=>x.id===id);
+  const total=state.list.length;
+  $('progress-text').textContent=(state.index+1)+' / '+total;
+  $('q-num').textContent='第 '+q.id+' 题'+(q.note?' ⚠️':'');
+  $('q-text').textContent=q.q;
+
+  const isFav=store.favorites.includes(q.id);
+  $('fav-btn').textContent=isFav?'★':'☆';
+  $('fav-btn').style.color=isFav?'#ecc94b':'#a0aec0';
+
+  const prevAnswer=store.answers[q.id];
+  const prevCorrect=store.correct[q.id];
+  const answered=prevAnswer!==undefined;
+  state.submitted=answered;
+  state.selected=answered?prevAnswer:null;
+
+  const wrap=$('options');wrap.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.options.forEach((opt,i)=>{
+    const letter=letters[i];
+    const div=document.createElement('div');
+    div.className='option';
+    if(answered){
+      div.classList.add('disabled');
+      if(letter===q.answer)div.classList.add('correct');
+      if(letter===prevAnswer&&!prevCorrect)div.classList.add('wrong');
+    }else if(state.selected===letter){div.classList.add('selected');}
+    div.innerHTML='<span class="letter">'+letter+'</span><span class="text">'+escapeHtml(opt)+'</span>';
+    div.onclick=()=>selectOption(letter);
+    wrap.appendChild(div);
+  });
+
+  renderFeedback(q,answered,prevAnswer,prevCorrect);
+  $('prev-btn').disabled=state.index===0;
+  $('action-btn').textContent=answered?(state.index===total-1?'完成':'下一题'):'提交答案';
+  window.scrollTo(0,0);
+}
+
+function renderFeedback(q,answered,prevAnswer,prevCorrect){
+  const fb=$('feedback');fb.innerHTML='';
+  if(!answered)return;
+  let html=prevCorrect
+    ?'<div class="feedback ok">✅ 回答正确！<span class="ans">答案：'+q.answer+'</span></div>'
+    :'<div class="feedback err">❌ 回答错误。你选了 '+prevAnswer+'，<span class="ans">正确答案：'+q.answer+'</span></div>';
+  if(q.note)html+='<div class="note">⚠️ '+escapeHtml(q.note)+'</div>';
+  html+='<button class="btn btn-sm btn-outline" style="margin-top:10px" onclick="redoQuestion()">重做本题</button>';
+  fb.innerHTML=html;
+}
+
+function selectOption(letter){
+  if(state.submitted)return;
+  state.selected=letter;
+  document.querySelectorAll('#options .option').forEach((el,i)=>{
+    el.classList.toggle('selected',['A','B','C','D'][i]===letter);
+  });
+}
+
+function actionClick(){
+  const id=state.list[state.index];
+  const q=QUESTIONS.find(x=>x.id===id);
+  if(!state.submitted){
+    if(!state.selected){alert('请先选择一个答案');return;}
+    const correct=state.selected===q.answer;
+    store.answers[id]=state.selected;
+    store.correct[id]=correct;
+    if(correct){store.wrong=store.wrong.filter(x=>x!==id);}
+    else{if(!store.wrong.includes(id))store.wrong.push(id);}
+    saveStore();state.submitted=true;renderQuiz();
+  }else{
+    if(state.index<state.list.length-1){state.index++;renderQuiz();}
+    else{showResult();}
+  }
+}
+
+function prevQuestion(){if(state.index>0){state.index--;renderQuiz();}}
+
+function redoQuestion(){
+  const id=state.list[state.index];
+  delete store.answers[id];delete store.correct[id];
+  store.wrong=store.wrong.filter(x=>x!==id);
+  saveStore();state.submitted=false;state.selected=null;renderQuiz();
+}
+
+function toggleFavorite(){
+  const id=state.list[state.index];
+  const i=store.favorites.indexOf(id);
+  if(i>=0)store.favorites.splice(i,1);else store.favorites.push(id);
+  saveStore();renderQuiz();
+}
+
+function showResult(){
+  const total=state.list.length;
+  let correctCount=0;
+  state.list.forEach(id=>{if(store.correct[id])correctCount++;});
+  const rate=total?Math.round(correctCount/total*100):0;
+  $('result-rate').textContent=rate+'%';
+  $('result-text').textContent='本轮共 '+total+' 题，答对 '+correctCount+' 题';
+  showScreen('result');
+}
+
+function resetAll(){
+  if(confirm('确定要清除所有答题记录、错题和收藏吗？此操作不可恢复。')){
+    store={answers:{},correct:{},favorites:[],wrong:[]};
+    saveStore();renderHome();alert('已重置');
+  }
+}
+
+loadStore();showHome();
+</script>
+</body>
+</html>
